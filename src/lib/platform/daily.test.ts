@@ -8,6 +8,29 @@ const resolve = (gameId: string, query: string, now?: Date) =>
 
 afterEach(() => vi.unstubAllEnvs());
 
+describe('Buckyball opening layouts', () => {
+  it.each([seedIdentity('buckyball', ' é +& '), dailyIdentity('buckyball', '2026-12-05')])('roundtrips a pinned opening without changing seed encoding for %j', (base) => {
+    const pinned = { ...base, openingFace: 91 };
+    const url = new URL(puzzleUrl(pinned, origin));
+    expect(url.searchParams.get('opening')).toBe('91');
+    expect(resolvePuzzle('buckyball', url).identity).toEqual(pinned);
+    expect(pinned.seed).toBe(base.seed);
+    expect(puzzleKey(pinned)).not.toBe(puzzleKey(base));
+    expect(puzzleKey(pinned)).not.toBe(puzzleKey({ ...pinned, openingFace: 0 }));
+    expect(puzzleKey(base)).toBe(JSON.stringify([base.gameId, base.mode, base.date ?? null, base.seed, base.generatorVersion]));
+  });
+  it.each(['', '-1', '92', '01', '1.5', 'NaN', 'Infinity', '1&opening=2'])('rejects invalid or repeated opening %j instead of choosing another board', (opening) => {
+    const result = resolve('buckyball', '?seed=test&v=1&opening=' + opening);
+    expect(result.identity).toBeNull();
+    expect(result.error).not.toBeNull();
+  });
+  it('does not change another game identity when an unrelated opening parameter is present', () => {
+    const base = seedIdentity('fivefold', 'seed');
+    expect(resolve('fivefold', '?seed=seed&v=1&opening=7').identity).toEqual(base);
+    expect(puzzleUrl({ ...base, openingFace: 7 }, origin)).toBe(puzzleUrl(base, origin));
+  });
+});
+
 describe('browser-local daily identity', () => {
   it.each([
     ['UTC', '2026-01-01T23:59:59Z', '2026-01-01'],

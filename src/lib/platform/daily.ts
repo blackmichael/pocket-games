@@ -27,7 +27,7 @@ export function seedIdentity(gameId: string, seed: string, generatorVersion: 1 |
 
 export function resolvePuzzle(gameId: string, url: URL, now = new Date()): { identity: PuzzleIdentity | null; error: string | null } {
   const params = url.searchParams;
-  if (['date', 'seed', 'v'].some((key) => params.getAll(key).length > 1))
+  if (['date', 'seed', 'v', ...(gameId === 'buckyball' ? ['opening'] : [])].some((key) => params.getAll(key).length > 1))
     return { identity: null, error: 'This puzzle link contains repeated parameters. Open New seed to choose a date or seed.' };
   if (params.has('date') && params.has('seed'))
     return { identity: null, error: 'Choose either a daily date or a custom seed, not both.' };
@@ -35,10 +35,22 @@ export function resolvePuzzle(gameId: string, url: URL, now = new Date()): { ide
   if (version !== '1' && !((gameId === 'sunmoon' || gameId === 'wordladder') && version === '2'))
     return { identity: null, error: 'This generator version is not available for this game.' };
   const generatorVersion = version === '1' ? 1 : 2;
-  if (params.has('seed')) return { identity: seedIdentity(gameId, params.get('seed')!, generatorVersion), error: null };
-  const date = params.get('date') ?? localDate(now);
-  if (!isCalendarDate(date)) return { identity: null, error: 'That date is not valid. Use a calendar date in YYYY-MM-DD format.' };
-  return { identity: dailyIdentity(gameId, date, generatorVersion), error: null };
+  let openingFace: number | undefined;
+  if (gameId === 'buckyball' && params.has('opening')) {
+    const opening = params.get('opening')!;
+    if (!/^(0|[1-9]\d?)$/.test(opening) || Number(opening) >= 92)
+      return { identity: null, error: 'This shared opening is invalid. Open New seed to choose another puzzle.' };
+    openingFace = Number(opening);
+  }
+  let identity: PuzzleIdentity;
+  if (params.has('seed')) identity = seedIdentity(gameId, params.get('seed')!, generatorVersion);
+  else {
+    const date = params.get('date') ?? localDate(now);
+    if (!isCalendarDate(date)) return { identity: null, error: 'That date is not valid. Use a calendar date in YYYY-MM-DD format.' };
+    identity = dailyIdentity(gameId, date, generatorVersion);
+  }
+  if (openingFace !== undefined) identity.openingFace = openingFace;
+  return { identity, error: null };
 }
 
 export function displayDate(date: string): string {
