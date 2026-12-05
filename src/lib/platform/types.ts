@@ -4,10 +4,14 @@ export interface PuzzleIdentity {
   seed: string;
   date?: string;
   generatorVersion: 1 | 2;
+  /** Buckyball's pinned first-reveal layout; absent on fresh puzzles. */
+  openingFace?: number;
 }
 
 export function puzzleKey(identity: PuzzleIdentity): string {
-  return JSON.stringify([identity.gameId, identity.mode, identity.date ?? null, identity.seed, identity.generatorVersion]);
+  const parts: (string | number | null)[] = [identity.gameId, identity.mode, identity.date ?? null, identity.seed, identity.generatorVersion];
+  if (identity.gameId === 'buckyball' && identity.openingFace !== undefined) parts.push(identity.openingFace);
+  return JSON.stringify(parts);
 }
 
 export function puzzleUrl(identity: PuzzleIdentity, origin: string): string {
@@ -17,5 +21,6 @@ export function puzzleUrl(identity: PuzzleIdentity, origin: string): string {
   if (identity.mode === 'daily') url.searchParams.set('date', identity.date!);
   else url.searchParams.set('seed', identity.seed);
   url.searchParams.set('v', String(identity.generatorVersion));
+  if (identity.gameId === 'buckyball' && identity.openingFace !== undefined) url.searchParams.set('opening', String(identity.openingFace));
   return url.href;
 }

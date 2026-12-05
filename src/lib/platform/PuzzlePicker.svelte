@@ -120,7 +120,7 @@
       <input id={`${id}-seed`} type="text" bind:value={customSeed} required autocomplete="off" spellcheck="false" aria-describedby={`${id}-seed-help`} />
       <button class="button" type="submit" disabled={pending} aria-label="Open custom seed">Open</button>
     </div>
-    <p class="field-help" id={`${id}-seed-help`}>Enter a nonblank seed. The same seed and generator version give the same puzzle.</p>
+    <p class="field-help" id={`${id}-seed-help`}>Enter a nonblank seed. {#if gameId === 'buckyball'}The same seed and first revealed face give the same layout. Shared results pin that opening.{:else}The same seed and generator version give the same puzzle.{/if}</p>
   </form>
 
   <div class="date-picker">

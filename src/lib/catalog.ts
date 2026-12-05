@@ -1,6 +1,18 @@
 // Metadata only. Never import a game's implementation or dictionary here.
 export const games = [
   {
+    id: 'buckyball',
+    title: 'Buckyball',
+    category: 'Logic',
+    description: 'Find 16 mines on a rotating, 92-cell globe.',
+    preview: {
+      src: '/previews/buckyball-classic-92.webp',
+      alt: 'A dense spherical Minesweeper board with covered plum panels and colored number clues.'
+    },
+    duration: '3–7 minutes',
+    href: '/games/buckyball/'
+  },
+  {
     id: 'fivefold',
     title: 'Fivefold',
     category: 'Words & deduction',

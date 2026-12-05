@@ -3,7 +3,14 @@
   import { onMount } from 'svelte';
   import { localDate, displayDate } from '#lib/platform/daily.js';
   import { lastPuzzleHref } from '#lib/platform/lastPuzzle.js';
-  const gameCardColors = ['#AD8BEB', '#F5C542', '#59CDA4', '#F58676', '#6ACAE8', '#EE91C2'] as const;
+  const gameCardColors = {
+    fivefold: '#AD8BEB',
+    kings: '#F5C542',
+    sunmoon: '#59CDA4',
+    wordladder: '#F58676',
+    thread: '#6ACAE8',
+    buckyball: '#EE91C2'
+  } as const satisfies Record<(typeof games)[number]['id'], string>;
   let today = $state('');
   let puzzleLinks = $state<Record<string, string>>({});
   function refreshLink(event: MouseEvent, game: (typeof games)[number]) {
@@ -38,8 +45,8 @@
   {#if today}<p class="catalog-date"><time datetime={today}>{displayDate(today)}</time></p>{/if}
 
   <ul class="game-list">
-    {#each games as game, index}
-      <li style:--card-background={gameCardColors[index % gameCardColors.length]}>
+    {#each games as game}
+      <li style:--card-background={gameCardColors[game.id]}>
         <a class="game-card" href={puzzleLinks[game.id] ?? game.href} onclickcapture={(event) => refreshLink(event, game)} onauxclickcapture={(event) => refreshLink(event, game)} aria-labelledby="game-title-{game.id}" aria-describedby="game-description-{game.id}">
           <div class="game-copy">
             <h2 id="game-title-{game.id}">{game.title}</h2>

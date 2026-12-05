@@ -21,6 +21,14 @@ afterEach(() => {
 });
 
 describe('per-game catalog puzzle memory', () => {
+  it('remembers the exact Buckyball opening layout for the local day', () => {
+    const identity = { ...seedIdentity('buckyball', 'shared-layout'), openingFace: 91 };
+    rememberPuzzle(identity, origin);
+    const href = lastPuzzleHref('buckyball', origin)!;
+    expect(new URL(href, origin).searchParams.get('opening')).toBe('91');
+    expect(resolvePuzzle('buckyball', new URL(href, origin)).identity).toEqual(identity);
+  });
+
   it('keeps games independent and replaces only the selected game', () => {
     rememberPuzzle(seedIdentity('fivefold', 'first'), origin);
     rememberPuzzle(dailyIdentity('kings', '2026-11-10'), origin);
