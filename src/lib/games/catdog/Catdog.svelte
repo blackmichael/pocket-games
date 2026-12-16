@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -241,14 +242,7 @@
 {/snippet}
 
 <section class="catdog" aria-label="Catdog game">
-  {#if warning}<p class="notice" role="status">{warning}</p>{/if}
-  <div class="game-meta">
-    {#if solved}
-      <button class="text-link result-trigger" type="button" onclick={() => { resultOpen = true; }} aria-haspopup="dialog" aria-controls="catdog-result-dialog">View result</button>
-    {:else}
-      <span>{started ? `${filled} / 36 filled` : '6 × 6 puzzle'}</span>
-    {/if}
-  <GameHelp game="Catdog">
+  <GameHeader {identity}>
     <ul>
       <li>Put three dogs and three cats in every row and column.</li>
       <li>No three matching pets consecutively across or down.</li>
@@ -257,9 +251,11 @@
     <p>Shaded pets are fixed. Tap other squares to cycle empty → Poppy → Pigeon → empty.</p>
     <p>Hint points to a forced cell and explains the relevant clue or patterns without filling it. The highlighted cell stays marked until your next move.</p>
     <p>Keyboard: arrows move; Enter/Space cycle; D enters Poppy, C enters Pigeon; Backspace/Delete erase.</p>
-  </GameHelp>
-    <span class="timer">Time <time datetime="PT{Math.floor(elapsedMs / 1000)}S">{elapsedText}</time></span>
-  </div>
+  </GameHeader>
+  {#if warning}<p class="notice" role="status">{warning}</p>{/if}
+  <GameProgress {elapsedMs} {elapsedText} resultId="catdog-result-dialog" onResult={solved ? () => { resultOpen = true; } : undefined}>
+    {started || solved ? `${filled}/36 filled` : '6 × 6 puzzle'}
+  </GameProgress>
   <div class="board-wrap">
     {#if started && puzzle}
       <div class="board" role="grid" tabindex="-1" aria-label="Catdog puzzle" bind:this={boardElement} onkeydown={handleKey}>
@@ -317,9 +313,6 @@
 
 <style>
   .catdog { --invalid: #a3263d; min-width: 0; text-align: center; }
-  .game-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: .85rem; font-weight: 650; }
-  .timer { display: flex; gap: 8px; color: var(--muted); }
-  time { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 4ch; }
   .board-wrap { position: relative; width: min(100%, 396px); aspect-ratio: 1; margin: 0 auto; }
   .board { position: relative; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); height: 100%; border: 2px solid #52425c; background: white; }
   .board-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-height: 0; }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import WordKeyboard from '#lib/platform/WordKeyboard.svelte';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -202,13 +203,7 @@
 </script>
 
 <section class="fivefold" aria-label="Fivefold game">
-  <div class="game-meta">
-    {#if ready && finished}
-      <button class="text-link result-trigger" type="button" onclick={() => { resultOpen = true; }} aria-haspopup="dialog" aria-controls="fivefold-result-dialog">View result</button>
-    {:else}
-      <span>Guess {Math.min(guesses.length + 1, MAX_GUESSES)} of {MAX_GUESSES}</span>
-    {/if}
-  <GameHelp game="Fivefold">
+  <GameHeader {identity}>
       <p>Find the hidden five-letter word in six guesses. Enter a word using your keyboard or the on-screen keys, then press <strong>Enter</strong>. Each guess must be in our word list.</p>
       <ul>
         <li><strong>Green — right spot:</strong> that letter is exactly where it belongs.</li>
@@ -217,9 +212,10 @@
       </ul>
       <p>Repeated letters count individually. If you guess two Es and the answer has only one, just one E turns green or yellow. Correct positions are matched first, then remaining copies from left to right.</p>
       <p>The keyboard keeps each letter’s best clue. Your progress is saved in this browser when storage is available. Sharing reveals the pattern of your guesses, never the word.</p>
-  </GameHelp>
-    <span class="letter-count">{WORD_LENGTH} letters</span>
-  </div>
+  </GameHeader>
+  <GameProgress resultId="fivefold-result-dialog" onResult={ready && finished ? () => { resultOpen = true; } : undefined}>
+    {#if finished}{guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'} of {MAX_GUESSES}{:else}Guess {guesses.length + 1} of {MAX_GUESSES}{/if}
+  </GameProgress>
 
   {#if storageWarning}
     <p class="notice storage-warning" role="status">{storageWarning}</p>
@@ -303,17 +299,6 @@
     color: var(--ink);
   }
 
-  .game-meta {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-    padding-bottom: 1.2rem;
-    font-size: 0.82rem;
-    font-weight: normal;
-  }
-
-  .letter-count { justify-self: end; color: var(--muted); }
   .storage-warning { margin: 0 0 1.1rem; font-size: 0.85rem; }
   .board { display: grid; gap: 6px; width: min(100%, 326px); margin-inline: auto; }
   .board-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -405,13 +390,11 @@
 
   @media (max-width: 500px) {
     .board { width: min(100%, 240px); }
-    .game-meta { padding-bottom: .7rem; }
     .color-key { margin-top: .65rem; }
     .game-status { min-height: 2.8rem; padding-block: .45rem; }
   }
 
   @media (max-width: 380px) {
-    .game-meta { font-size: 0.76rem; }
     .color-key { gap: 0.45rem 0.65rem; font-size: 0.68rem; }
   }
 

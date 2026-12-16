@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import WordKeyboard from '#lib/platform/WordKeyboard.svelte';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -132,21 +133,20 @@
 </script>
 
 <section class="ladder" aria-label="Word Ladder game" aria-busy={!ready}>
-  <div class="game-meta">
-    {#if solved}<button class="text-link result-trigger" type="button" onclick={() => { resultOpen = true; }} aria-haspopup="dialog" aria-controls="ladder-result">View result</button>
-    {:else}<span>{steps.length} {steps.length === 1 ? 'step' : 'steps'}</span>{/if}
-    <GameHelp game="Word Ladder">
-      <p>Connect the starting word to the destination; the two words share no letters. Enter a complete four-letter word using your keyboard or the on-screen keys, changing <strong>exactly one letter</strong> from the current word, then press <strong>Enter</strong>.</p>
-      {#if identity.generatorVersion === 1}
-        <p>This pinned v1 puzzle uses the original, smaller dictionary.</p>
-      {:else}
-        <p>Starting and destination words come from a smaller, familiar-word list. Connecting words can use the broader dictionary, including regional spellings and accent-free forms. Proper names and abbreviations are excluded.</p>
-      {/if}
-      <p>There is no move limit and no undo. You may revisit a word, but it adds another step. Rejected entries do not count.</p>
-      <p>Green letters match the destination in the same position. An underline below a letter box marks the changed letter. Matching letters are not locked; a route may need to change them again.</p>
-      <p>Any valid route to the destination completes the puzzle. The shortest route is shown at the end for reference, not as a target you must match. Progress is saved in this browser when storage is available; sharing does not reveal the words.</p>
-    </GameHelp>
-  </div>
+  <GameHeader {identity}>
+    <p>Connect the starting word to the destination; the two words share no letters. Enter a complete four-letter word using your keyboard or the on-screen keys, changing <strong>exactly one letter</strong> from the current word, then press <strong>Enter</strong>.</p>
+    {#if identity.generatorVersion === 1}
+      <p>This pinned v1 puzzle uses the original, smaller dictionary.</p>
+    {:else}
+      <p>Starting and destination words come from a smaller, familiar-word list. Connecting words can use the broader dictionary, including regional spellings and accent-free forms. Proper names and abbreviations are excluded.</p>
+    {/if}
+    <p>There is no move limit and no undo. You may revisit a word, but it adds another step. Rejected entries do not count.</p>
+    <p>Green letters match the destination in the same position. An underline below a letter box marks the changed letter. Matching letters are not locked; a route may need to change them again.</p>
+    <p>Any valid route to the destination completes the puzzle. The shortest route is shown at the end for reference, not as a target you must match. Progress is saved in this browser when storage is available; sharing does not reveal the words.</p>
+  </GameHeader>
+  <GameProgress resultId="ladder-result" onResult={solved ? () => { resultOpen = true; } : undefined}>
+    {steps.length} {steps.length === 1 ? 'step' : 'steps'}
+  </GameProgress>
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
 
   {#if ready}
@@ -198,7 +198,6 @@
 
 <style>
   .ladder { width: 100%; max-width: 480px; min-width: 0; margin-inline: auto; }
-  .game-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; font-size: .82rem; }
   .destination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--accent-soft); border-radius: 8px; color: var(--muted); }
   .destination strong { font-size: 1.5rem; letter-spacing: .16em; color: var(--ink); }
   .history { height: 176px; overflow-y: auto; padding: 4px; margin: 12px 0 16px; list-style: none; overscroll-behavior: contain; scrollbar-gutter: stable both-edges; }

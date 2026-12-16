@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -183,22 +184,14 @@
 
 
 <section class="kings" aria-label="Kings game">
-  {#if warning}<p class="notice" role="status">{warning}</p>{/if}
-  <div class="game-meta">
-    {#if solved}
-      <button class="text-link result-trigger" type="button" onclick={() => { resultOpen = true; }} aria-haspopup="dialog" aria-controls="kings-result-dialog">View result</button>
-    {:else}
-      <span>{selected.length} / {SIZE} kings</span>
-    {/if}
-  <GameHelp game="Kings">
+  <GameHeader {identity}>
     <p>Choose ten squares. Use each row, column, and colored region exactly once. No two kings may share an edge or corner. Tap a placed king to remove it. Conflicting crowns stay on the board, outlined and marked with × until you resolve their placements.</p>
     <p>Select Start puzzle or Resume puzzle to uncover the board and start the timer. It stops when you solve the puzzle. Your board and elapsed time are saved in this browser; time before starting or with the page closed does not count.</p>
-  </GameHelp>
-    <span class="timer"><span>Time</span>
-      {#if timeRecorded}<time datetime="PT{Math.floor(elapsedMs / 1000)}S" aria-live="off">{elapsedText}</time>
-      {:else}<span aria-label="Time was not recorded">—</span>{/if}
-    </span>
-  </div>
+  </GameHeader>
+  {#if warning}<p class="notice" role="status">{warning}</p>{/if}
+  <GameProgress elapsedMs={timeRecorded ? elapsedMs : null} {elapsedText} resultId="kings-result-dialog" onResult={solved ? () => { resultOpen = true; } : undefined}>
+    {selected.length}/{SIZE} kings
+  </GameProgress>
   <div class="board-wrap" style:--size={SIZE}>
     {#if started}
     <div class="board" role="grid" aria-label="Ten by ten puzzle board" aria-busy={!ready} bind:this={boardElement}>
@@ -287,10 +280,6 @@
 
 <style>
   .kings { --invalid: #a3263d; text-align: center; min-width: 0; }
-  .game-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: .85rem; font-weight: 650; }
-  .timer { display: inline-flex; align-items: baseline; gap: 8px; }
-  .timer > span:first-child { color: var(--muted); font-weight: 400; }
-  time { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
   .board-wrap { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 0 auto; }
   .start-cover { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; overflow: hidden; border: 2px solid #242127; background: var(--paper); }
   .preview-board { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--size), minmax(0, 1fr)); grid-template-rows: repeat(var(--size), minmax(0, 1fr)); pointer-events: none; }

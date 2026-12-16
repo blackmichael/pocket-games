@@ -45,7 +45,7 @@
 </dialog>
 
 <style>
-  .help-trigger { flex-shrink: 0; min-height: 44px; margin-block: -12px; font-size: .8rem; font-weight: 400; white-space: nowrap; }
+  .help-trigger { flex-shrink: 0; min-height: 44px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
   dialog { width: min(500px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 48px #342a4040; text-align: left; }
   dialog::backdrop { background: #342a4080; }
   .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }

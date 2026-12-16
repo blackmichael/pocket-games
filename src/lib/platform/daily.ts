@@ -28,7 +28,7 @@ export function seedIdentity(gameId: string, seed: string, generatorVersion: 1 |
 export function resolvePuzzle(gameId: string, url: URL, now = new Date()): { identity: PuzzleIdentity | null; error: string | null } {
   const params = url.searchParams;
   if (['date', 'seed', 'v', ...(gameId === 'buckyball' ? ['opening'] : [])].some((key) => params.getAll(key).length > 1))
-    return { identity: null, error: 'This puzzle link contains repeated parameters. Open New seed to choose a date or seed.' };
+    return { identity: null, error: 'This puzzle link contains repeated parameters. Open Change puzzle to choose a date or seed.' };
   if (params.has('date') && params.has('seed'))
     return { identity: null, error: 'Choose either a daily date or a custom seed, not both.' };
   const version = params.get('v') ?? String(currentVersion(gameId));
@@ -39,7 +39,7 @@ export function resolvePuzzle(gameId: string, url: URL, now = new Date()): { ide
   if (gameId === 'buckyball' && params.has('opening')) {
     const opening = params.get('opening')!;
     if (!/^(0|[1-9]\d?)$/.test(opening) || Number(opening) >= 92)
-      return { identity: null, error: 'This shared opening is invalid. Open New seed to choose another puzzle.' };
+      return { identity: null, error: 'This shared opening is invalid. Open Change puzzle to choose another puzzle.' };
     openingFace = Number(opening);
   }
   let identity: PuzzleIdentity;
