@@ -27,7 +27,7 @@ vi.mock('three', async (importOriginal) => {
 const identity: PuzzleIdentity = { gameId: 'buckyball', mode: 'seed', seed: 'catalog-preview', generatorVersion: 1 };
 const puzzle = generate(identity.seed, 0);
 const key = 'puzzle-room:save:1:' + puzzleKey(identity);
-let component: Record<string, never> | undefined;
+let component: ReturnType<typeof Buckyball> | undefined;
 let target: HTMLElement;
 let clock: number;
 let frameId: number;

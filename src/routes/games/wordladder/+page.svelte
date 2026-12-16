@@ -1,16 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Component } from 'svelte';
   import { page } from '$app/state';
   import { localDate, dailyIdentity, resolvePuzzle } from '#lib/platform/daily.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameHeader, { type GameInstance, type GameView } from '#lib/platform/GameHeader.svelte';
   import { rememberPuzzle } from '#lib/platform/lastPuzzle.js';
   import { games } from '#lib/catalog.js';
 
   const game = games.find((game) => game.id === 'wordladder')!;
 
-  let Game = $state<Component<{ identity: PuzzleIdentity }> | null>(null);
+  let Game = $state<GameView | null>(null);
+  let instance = $state.raw<GameInstance>();
   let identity = $state<PuzzleIdentity | null>(null);
   let ready = $state(false);
   let error = $state<string | null>(null);
@@ -60,9 +60,7 @@
 
 <main id="main" class="game-page" tabindex="-1">
   <div class="game-column">
-    {#if !identity || !Game}
-      <GameHeader gameId={game.id} {identity} />
-    {/if}
+    <GameHeader {game} {identity} children={instance?.instructions} />
     {#if newDay}
       <div class="notice rollover" role="status">
         A new daily is available. Your current board stays here.
@@ -77,7 +75,7 @@
         <button class="text-link" onclick={() => location.reload()}>reload the page</button>.
       </div>
     {:else if identity && Game}
-      {#key puzzleKey(identity)}<Game {identity} />{/key}
+      {#key puzzleKey(identity)}<Game bind:this={instance} {identity} />{/key}
     {:else}
       <p class="loading" role="status">Loading…</p>
     {/if}

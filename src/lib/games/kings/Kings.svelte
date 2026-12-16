@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
@@ -183,11 +183,12 @@
 {/snippet}
 
 
-<section class="kings" aria-label="Kings game">
-  <GameHeader {identity}>
+{#snippet instructions()}
     <p>Choose ten squares. Use each row, column, and colored region exactly once. No two kings may share an edge or corner. Tap a placed king to remove it. Conflicting crowns stay on the board, outlined and marked with × until you resolve their placements.</p>
     <p>Select Start puzzle or Resume puzzle to uncover the board and start the timer. It stops when you solve the puzzle. Your board and elapsed time are saved in this browser; time before starting or with the page closed does not count.</p>
-  </GameHeader>
+{/snippet}
+
+<section class="kings" aria-label="Kings game">
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
   <GameProgress elapsedMs={timeRecorded ? elapsedMs : null} {elapsedText} resultId="kings-result-dialog" onResult={solved ? () => { resultOpen = true; } : undefined}>
     {selected.length}/{SIZE} kings

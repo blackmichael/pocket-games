@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import WordKeyboard from '#lib/platform/WordKeyboard.svelte';
@@ -202,8 +202,7 @@
   }
 </script>
 
-<section class="fivefold" aria-label="Fivefold game">
-  <GameHeader {identity}>
+{#snippet instructions()}
       <p>Find the hidden five-letter word in six guesses. Enter a word using your keyboard or the on-screen keys, then press <strong>Enter</strong>. Each guess must be in our word list.</p>
       <ul>
         <li><strong>Green — right spot:</strong> that letter is exactly where it belongs.</li>
@@ -212,7 +211,9 @@
       </ul>
       <p>Repeated letters count individually. If you guess two Es and the answer has only one, just one E turns green or yellow. Correct positions are matched first, then remaining copies from left to right.</p>
       <p>The keyboard keeps each letter’s best clue. Your progress is saved in this browser when storage is available. Sharing reveals the pattern of your guesses, never the word.</p>
-  </GameHeader>
+{/snippet}
+
+<section class="fivefold" aria-label="Fivefold game">
   <GameProgress resultId="fivefold-result-dialog" onResult={ready && finished ? () => { resultOpen = true; } : undefined}>
     {#if finished}{guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'} of {MAX_GUESSES}{:else}Guess {guesses.length + 1} of {MAX_GUESSES}{/if}
   </GameProgress>

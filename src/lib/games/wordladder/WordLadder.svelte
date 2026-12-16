@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import WordKeyboard from '#lib/platform/WordKeyboard.svelte';
@@ -132,8 +132,7 @@
   }
 </script>
 
-<section class="ladder" aria-label="Word Ladder game" aria-busy={!ready}>
-  <GameHeader {identity}>
+{#snippet instructions()}
     <p>Connect the starting word to the destination; the two words share no letters. Enter a complete four-letter word using your keyboard or the on-screen keys, changing <strong>exactly one letter</strong> from the current word, then press <strong>Enter</strong>.</p>
     {#if identity.generatorVersion === 1}
       <p>This pinned v1 puzzle uses the original, smaller dictionary.</p>
@@ -143,7 +142,9 @@
     <p>There is no move limit and no undo. You may revisit a word, but it adds another step. Rejected entries do not count.</p>
     <p>Green letters match the destination in the same position. An underline below a letter box marks the changed letter. Matching letters are not locked; a route may need to change them again.</p>
     <p>Any valid route to the destination completes the puzzle. The shortest route is shown at the end for reference, not as a target you must match. Progress is saved in this browser when storage is available; sharing does not reveal the words.</p>
-  </GameHeader>
+{/snippet}
+
+<section class="ladder" aria-label="Word Ladder game" aria-busy={!ready}>
   <GameProgress resultId="ladder-result" onResult={solved ? () => { resultOpen = true; } : undefined}>
     {steps.length} {steps.length === 1 ? 'step' : 'steps'}
   </GameProgress>

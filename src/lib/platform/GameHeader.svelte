@@ -1,17 +1,22 @@
-<script lang="ts">
-  import type { Snippet } from 'svelte';
-  import { games } from '#lib/catalog.js';
-  import { displayDate } from './daily.js';
+<script module lang="ts">
+  import type { Component, Snippet } from 'svelte';
   import type { PuzzleIdentity } from './types.js';
+
+  export type GameInstance = { instructions: Snippet };
+  export type GameView = Component<{ identity: PuzzleIdentity }, GameInstance>;
+</script>
+
+<script lang="ts">
+  import type { games } from '#lib/catalog.js';
+  import { displayDate } from './daily.js';
   import GameHelp from './GameHelp.svelte';
   import PuzzlePicker from './PuzzlePicker.svelte';
 
-  let { identity, gameId = identity?.gameId, children }: {
+  let { identity, game, children }: {
     identity: PuzzleIdentity | null;
-    gameId?: string;
+    game: (typeof games)[number];
     children?: Snippet;
   } = $props();
-  const game = $derived(games.find(entry => entry.id === gameId)!);
 </script>
 
 <header>

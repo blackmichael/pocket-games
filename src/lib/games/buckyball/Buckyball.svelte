@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
@@ -398,10 +398,11 @@
   }
 </script>
 
-<section class="buckyball" aria-label="Buckyball game">
-  <GameHeader {identity}>
+{#snippet instructions()}
     <BuckyballHelp {safeCount} mineCount={puzzle.mines.length} shared={identity.openingFace !== undefined} />
-  </GameHeader>
+{/snippet}
+
+<section class="buckyball" aria-label="Buckyball game">
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
   <GameProgress {elapsedMs} {elapsedText} resultId="buckyball-result" onResult={outcome !== 'playing' ? () => { resultOpen = true; } : undefined}>
     <div role="status" aria-live="polite" aria-atomic="true">

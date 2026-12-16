@@ -5,8 +5,9 @@ import Fivefold from '#lib/games/fivefold/Fivefold.svelte';
 import WordLadder from '#lib/games/wordladder/WordLadder.svelte';
 import { generate as fivefold } from '#lib/games/fivefold/engine.js';
 import { type PuzzleIdentity } from './types.js';
+import type { GameInstance } from './GameHeader.svelte';
 
-let component: Record<string, never> | undefined;
+let component: GameInstance | undefined;
 let target: HTMLElement;
 
 beforeEach(() => {

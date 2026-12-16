@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
@@ -241,8 +241,7 @@
   {/if}
 {/snippet}
 
-<section class="catdog" aria-label="Catdog game">
-  <GameHeader {identity}>
+{#snippet instructions()}
     <ul>
       <li>Put three dogs and three cats in every row and column.</li>
       <li>No three matching pets consecutively across or down.</li>
@@ -251,7 +250,9 @@
     <p>Shaded pets are fixed. Tap other squares to cycle empty → Poppy → Pigeon → empty.</p>
     <p>Hint points to a forced cell and explains the relevant clue or patterns without filling it. The highlighted cell stays marked until your next move.</p>
     <p>Keyboard: arrows move; Enter/Space cycle; D enters Poppy, C enters Pigeon; Backspace/Delete erase.</p>
-  </GameHeader>
+{/snippet}
+
+<section class="catdog" aria-label="Catdog game">
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
   <GameProgress {elapsedMs} {elapsedText} resultId="catdog-result-dialog" onResult={solved ? () => { resultOpen = true; } : undefined}>
     {started || solved ? `${filled}/36 filled` : '6 × 6 puzzle'}

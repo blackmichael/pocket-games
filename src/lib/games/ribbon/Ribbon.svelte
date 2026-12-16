@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  export { instructions };
   import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -425,8 +425,7 @@
   }
 </script>
 
-<section class="ribbon" aria-label="Ribbon game" aria-busy={!ready}>
-  <GameHeader {identity}>
+{#snippet instructions()}
     <div class="help-content">
     <ul class="help-rules">
       <li><strong>Start at 1.</strong> Visit the numbers in order.</li>
@@ -469,7 +468,9 @@
       <p>Start/Resume starts the clock; solving stops it. Help and background tabs count, but time with the page closed does not. Progress saves in this browser when storage is available.</p>
     </details>
     </div>
-  </GameHeader>
+{/snippet}
+
+<section class="ribbon" aria-label="Ribbon game" aria-busy={!ready}>
   <GameProgress {elapsedMs} {elapsedText} resultId="ribbon-result" onResult={solved ? () => { resultOpen = true; } : undefined}>
     {started || solved ? `${path.length}/${CELL_COUNT} cells` : '6 × 6 puzzle'}
   </GameProgress>

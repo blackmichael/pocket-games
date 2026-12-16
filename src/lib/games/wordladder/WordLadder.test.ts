@@ -9,7 +9,7 @@ import { puzzleKey, type PuzzleIdentity } from '#lib/platform/types.js';
 
 const identity = (generatorVersion: 1 | 2): PuzzleIdentity => ({ gameId: 'wordladder', mode: 'seed', seed: 'fixed-seed', generatorVersion });
 const storageKey = (value: PuzzleIdentity) => 'puzzle-room:save:1:' + puzzleKey(value);
-let component: Record<string, never> | undefined;
+let component: ReturnType<typeof WordLadder> | undefined;
 let target: HTMLElement;
 const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 

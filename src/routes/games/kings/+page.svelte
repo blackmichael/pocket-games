@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Component } from 'svelte';
   import { afterNavigate } from '$app/navigation';
   import { localDate, dailyIdentity, resolvePuzzle } from '#lib/platform/daily.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
-  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameHeader, { type GameInstance, type GameView } from '#lib/platform/GameHeader.svelte';
   import { rememberPuzzle } from '#lib/platform/lastPuzzle.js';
   import { games } from '#lib/catalog.js';
 
   const game = games.find((game) => game.id === 'kings')!;
-  let Game = $state<Component<{ identity: PuzzleIdentity }> | null>(null);
+  let Game = $state<GameView | null>(null);
+  let instance = $state.raw<GameInstance>();
   let identity = $state<PuzzleIdentity | null>(null);
   let error = $state<string | null>(null);
   let loadError = $state(false);
@@ -39,11 +39,9 @@
 <svelte:head><title>Kings — Pocket Games</title><meta name="description" content="Place ten kings on a ten-by-ten board in a daily logic puzzle. One king per row, column, and colored region; no touching." /></svelte:head>
 <main id="main" class="game-page" tabindex="-1">
   <div class="game-column">
-    {#if !identity || !Game}
-      <GameHeader gameId={game.id} {identity} />
-    {/if}
+    <GameHeader {game} {identity} children={instance?.instructions} />
     {#if newDay}<p class="notice">A new daily is available. Your board stays here. <a href={puzzleUrl(dailyIdentity('kings', today), location.origin)}>Play the new daily</a></p>{/if}
-    {#if error}<p class="notice" role="alert">{error} <a href="/games/kings/">Open today’s puzzle</a></p>{:else if loadError}<p class="notice" role="alert">The game could not be downloaded. <button class="text-link" onclick={() => location.reload()}>Reload</button>.</p>{:else if identity && Game}{#key puzzleKey(identity)}<Game {identity} />{/key}{:else}<p role="status">Loading…</p>{/if}
+    {#if error}<p class="notice" role="alert">{error} <a href="/games/kings/">Open today’s puzzle</a></p>{:else if loadError}<p class="notice" role="alert">The game could not be downloaded. <button class="text-link" onclick={() => location.reload()}>Reload</button>.</p>{:else if identity && Game}{#key puzzleKey(identity)}<Game bind:this={instance} {identity} />{/key}{:else}<p role="status">Loading…</p>{/if}
     <noscript><p class="notice">Place ten kings on the ten-by-ten board: one in each row, column, and colored region. Kings cannot touch, even diagonally. Enable JavaScript to play.</p></noscript>
   </div>
 </main>
