@@ -44,7 +44,7 @@
   <h1 class="sr-only">Pocket Games</h1>
   {#if today}<p class="catalog-date"><time datetime={today}>{displayDate(today)}</time></p>{/if}
 
-  <ul class="game-list">
+  <ul class="game-list" data-sveltekit-preload-code="eager">
     {#each games as game}
       <li style:--card-background={gameCardColors[game.id]}>
         <a class="game-card" href={puzzleLinks[game.id] ?? game.href} onclickcapture={(event) => refreshLink(event, game)} onauxclickcapture={(event) => refreshLink(event, game)} aria-labelledby="game-title-{game.id}" aria-describedby="game-description-{game.id}">

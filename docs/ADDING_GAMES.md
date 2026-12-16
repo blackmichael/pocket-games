@@ -48,7 +48,7 @@ Keep board dimensions and playing-area spacing width-based, not dependent on vie
 - Successful copying uses a brief, non-blocking live-region toast rather than inserting content that shifts controls. Reset its lifetime on repeated success and clean it up on unmount. Keep copy failures and selectable manual-copy text persistent; feedback must not steal focus.
 
 ## 3. Add the lazy route and catalog entry
-Create src/routes/games/<id>/+page.svelte. Follow the Fivefold route's lifecycle without importing its engine. Dynamically import only your component in the browser. Resolve query parameters with resolvePuzzle(gameId, url), using the browser-local calendar date. Do not invoke generate() in a route load function or preload hook.
+Create src/routes/games/<id>/+page.svelte using GamePage as in Fivefold. Pass the stable gameId, noScript rules and optional meta description. Add the component’s explicit dynamic import to src/routes/games/loadGame.ts. The root layout starts it on navigation; GamePage shares that download or starts it on direct entry. GamePage resolves query parameters with resolvePuzzle(gameId, url) using the browser-local calendar date. Do not invoke generate() in a route load function or preload hook.
 
 After successfully resolving a puzzle identity, call `rememberPuzzle(identity, location.origin)` from `#lib/platform/lastPuzzle.js`. The catalog uses this per-game selection only for the local calendar day it was opened, not the date of the selected puzzle. Bare game URLs still open today's daily, and explicit date/seed links are never overridden. Invalid puzzle links must not replace the remembered selection. Old undated navigation preferences are ignored; puzzle saves are unaffected.
 
@@ -67,7 +67,7 @@ Ribbon's canonical route and implementation live at `/games/ribbon/` and `src/li
 
 
 
-Add the route to vite.config.ts prerender entries and add a metadata-only entry in src/lib/catalog.ts. Read that entry's description for the game screen subheader so it stays in sync with the catalog card. Shared catalog code must never import your component, rules, data, worker, or engine, even through a barrel export. Keep preload options disabled unless a measured change justifies intent-based loading. Keep catalog entries compact; never embed live game instances.
+Add the route to vite.config.ts prerender entries and add a metadata-only entry in src/lib/catalog.ts. Keep the canonical href aligned with the static route ID plus a trailing slash. Catalog links eagerly preload route code, so the shell must not statically import any game component, rules, data, worker, or engine, even through a barrel export. Keep catalog entries compact; never embed live game instances.
 
 Each catalog entry includes preview.src and preview.alt. Use a local 256×256 WebP under static/previews/ with a concise description of the visible board. Capture a fixed seeded sample, not a daily puzzle or the player's progress; the catalog must load only the image, never render a live game to make its thumbnail. Current captures use Fivefold seed catalog-preview with guesses CRANE, SHOUT, BLIMP, and Kings seed fixed-seed with crowns at zero-based cells 6, 14, 22, 35, 49. Catdog's existing thumbnail is a fixed decorative capture, not a claim about the current generator's seed-to-board mapping. Frame the complete board on white with a 10px inset.
 

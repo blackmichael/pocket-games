@@ -3,7 +3,16 @@
   import '@fontsource/lilita-one/latin-400.css';
   import wordmarkFont from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url';
   import { page } from '$app/state';
+  import { beforeNavigate } from '$app/navigation';
+  import { games } from '#lib/catalog.js';
+  import { loadGame } from './games/loadGame.js';
   let { children } = $props();
+
+  beforeNavigate(({ to }) => {
+    if (!to?.route.id) return;
+    const game = games.find(entry => entry.href === to.route.id + '/');
+    if (game) void loadGame(game.id);
+  });
 </script>
 
 <svelte:head>

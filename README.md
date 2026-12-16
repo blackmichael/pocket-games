@@ -108,7 +108,7 @@ Those infrastructure changes are separate from this repository. No VITE_SITE_URL
 
 ## Architecture and game development
 
-SvelteKit 3, Svelte 5, TypeScript, Vite, and adapter-static. The catalog imports only metadata; each game is dynamically imported only on its game page. Pure rules/generation are independent of UI and browser storage. There are no runtime third-party font requests, external game engines, or puzzle feeds.
+SvelteKit 3, Svelte 5, TypeScript, Vite, and adapter-static. The catalog preloads static route shells, not game implementations. Navigation starts the selected game’s dynamic import in parallel with the route transition. Direct visits start it on mount. The shell shows a loading message only after 150 ms. Pure rules/generation are independent of UI and browser storage. There are no runtime third-party font requests, external game engines, or puzzle feeds.
 
 The wordmark uses self-hosted Lilita One (Latin, regular 400) from @fontsource/lilita-one. Its WOFF2 file is preloaded with font-display: swap; body text and game controls retain system fonts. The original copyright notice and SIL Open Font License are published at /lilita-one-license.txt and linked from the footer.
 
