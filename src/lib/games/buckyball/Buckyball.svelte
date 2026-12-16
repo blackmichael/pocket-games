@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
@@ -398,21 +399,15 @@
 </script>
 
 <section class="buckyball" aria-label="Buckyball game">
+  <GameHeader {identity}>
+    <BuckyballHelp {safeCount} mineCount={puzzle.mines.length} shared={identity.openingFace !== undefined} />
+  </GameHeader>
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
-  <div class="game-meta">
-    <div class="game-status" role="status" aria-live="polite" aria-atomic="true">
-      {#if outcome !== 'playing'}
-        <button class="text-link result-trigger" type="button" onclick={() => resultOpen = true} aria-haspopup="dialog" aria-controls="buckyball-result">View result</button>
-      {:else}
-        <span>{opened.length}/{safeCount} safe</span>
-        <span>{flagged.length}/{puzzle.mines.length} flags</span>
-      {/if}
+  <GameProgress {elapsedMs} {elapsedText} resultId="buckyball-result" onResult={outcome !== 'playing' ? () => { resultOpen = true; } : undefined}>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <span>{opened.length}/{safeCount} safe</span> · <span>{flagged.length}/{puzzle.mines.length} flags</span>
     </div>
-    <GameHelp game="Buckyball">
-      <BuckyballHelp {safeCount} mineCount={puzzle.mines.length} shared={identity.openingFace !== undefined} />
-    </GameHelp>
-    <span class="timer" role="timer" aria-label="Elapsed time" aria-live="off">Time {#if elapsedMs === null}<span aria-label="Not recorded">—</span>{:else}<time datetime="PT{Math.floor(elapsedMs / 1000)}S">{elapsedText}</time>{/if}</span>
-  </div>
+  </GameProgress>
   {#if renderWarning}<p class="notice" role="status">{renderWarning}</p>{/if}
   <div class="globe" role="group" aria-label="Drag to rotate the buckyball" class:dragging class:unavailable={renderWarning !== null} bind:this={globe} onpointerdown={beginGesture} onpointermove={moveGesture} onpointerup={endGesture} onpointercancel={cancelGesture} onlostpointercapture={(event) => { if (event.pointerId === gesture?.pointerId) cancelGesture(); }}>
     <canvas bind:this={canvas} role="button" tabindex="0" aria-describedby="buckyball-face" aria-label="Buckyball model. Drag to rotate; tap to reveal; hold or right-click to flag. Arrow keys rotate; Page Up and Page Down inspect cells; Enter reveals; F flags." onclick={activateModel} onkeydown={boardKey} onblur={cancelGesture} oncontextmenu={contextFlag}>WebGL is required to play the 3D model.</canvas>
@@ -434,7 +429,7 @@
         {/if}
       </div>
       <h2 id="buckyball-result-heading">{outcome === 'won' ? 'Buckyball cleared!' : 'You found a mine'}</h2>
-      <p>{outcome === 'won' ? `All ${safeCount} safe faces are open.` : 'The mines are now visible. Choose New seed for another puzzle.'}</p>
+      <p>{outcome === 'won' ? `All ${safeCount} safe faces are open.` : 'The mines are now visible. Select Change for another puzzle.'}</p>
       <p>Time: <strong>{elapsedText}</strong></p>
       <button class="button" onclick={share} disabled={sharing}>{nativeShare ? 'Share' : 'Copy'}</button>
       <p role="status">{shareMessage}</p>
@@ -445,11 +440,7 @@
 </section>
 
 <style>
-  .game-meta { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:8px; margin-bottom:12px; font-size:.85rem; font-weight:650; text-align:left; }
-  .game-status { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
-  .game-status > span { white-space:nowrap; }
-  .timer { display:flex; justify-self:end; gap:4px; color:var(--muted); white-space:nowrap; }
-  time { color:var(--ink); font-variant-numeric:tabular-nums; min-width:4ch; }
+  [role="status"] > span { white-space: nowrap; }
   .globe { position:relative; max-width:380px; margin:4px auto 0; touch-action:pinch-zoom; user-select:none; -webkit-user-select:none; cursor:grab; }
   .globe.dragging { cursor:grabbing; }
   .globe.unavailable { display:none; }
@@ -461,5 +452,4 @@
   textarea { width:100%; font-size:16px; margin-top:8px; }
   .result-symbol { width:80px; height:80px; margin:4px auto 12px; color:var(--accent); }
   .copy-toast { min-height:24px; margin-top:8px; font-size:.85rem; }
-  .result-trigger { margin:0; }
 </style>

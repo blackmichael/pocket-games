@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import GameHelp from '#lib/platform/GameHelp.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
+  import GameProgress from '#lib/platform/GameProgress.svelte';
   import ResultDialog from '#lib/platform/ResultDialog.svelte';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
   import { loadSave, saveSave } from '#lib/platform/storage.js';
@@ -425,56 +426,53 @@
 </script>
 
 <section class="ribbon" aria-label="Ribbon game" aria-busy={!ready}>
-  <div class="game-meta">
-    {#if solved}
-      <button class="text-link result-trigger" type="button" onclick={() => { resultOpen = true; }} aria-haspopup="dialog" aria-controls="ribbon-result">View result</button>
-    {:else}<span>{started ? `${path.length} / ${CELL_COUNT} cells` : '6 × 6 puzzle'}</span>{/if}
-    <GameHelp game="Ribbon">
-      <div class="help-content">
-      <ul class="help-rules">
-        <li><strong>Start at 1.</strong> Visit the numbers in order.</li>
-        <li><strong>Fill all 36 squares once.</strong> Finish at End.</li>
-        <li>Move up, down, left or right. <strong>No diagonals, crossings or jumping walls.</strong></li>
-      </ul>
-      <div class="help-visuals">
-        <figure>
-          <svg class="help-example" viewBox="0 0 144 144" width="144" height="144" role="img" aria-label="Small example: one path fills every square from 1 through 2 to 3, labeled End." focusable="false">
-            <g class="help-grid"><rect x="1" y="1" width="142" height="142" rx="4" /><path d="M48 1V143M96 1V143M1 48H143M1 96H143" /></g>
-            <path class="help-route" d="M24 24H98.4A21.6 21.6 0 0 1 120 45.6V72" />
-            <path class="help-route help-color" style:stroke={pathColor(1)} d="M24 24H98.4A21.6 21.6 0 0 1 120 45.6V72" />
-            <path class="help-route" d="M120 72H45.6A21.6 21.6 0 0 0 24 93.6V98.4A21.6 21.6 0 0 0 45.6 120H120" />
-            <path class="help-route help-color" style:stroke={pathColor(2)} d="M120 72H45.6A21.6 21.6 0 0 0 24 93.6V98.4A21.6 21.6 0 0 0 45.6 120H120" />
-            <circle class="help-node" cx="24" cy="24" r="18" style:fill={pathColor(1)} />
-            <circle class="help-node" cx="120" cy="72" r="18" style:fill={pathColor(2)} />
-            <rect class="help-node help-end" x="102" y="102" width="36" height="36" rx="6" />
-            <text x="24" y="24">1</text><text x="120" y="72">2</text>
-            <text class="help-end-text" x="120" y="115">3</text><text class="help-end-text help-end-label" x="120" y="129">End</text>
-          </svg>
-          <figcaption>One path. Every square.</figcaption>
-        </figure>
-        <figure>
-          <svg class="help-example" viewBox="0 0 96 96" width="144" height="144" role="img" aria-label="A path goes down, right, then up to avoid the wall between the two top squares." focusable="false">
-            <g class="help-grid"><rect x="1" y="1" width="94" height="94" rx="3" /><path d="M48 1V95M1 48H95" /></g>
-            <path class="help-route" d="M24 24V50.4A21.6 21.6 0 0 0 45.6 72H50.4A21.6 21.6 0 0 0 72 50.4V24" />
-            <path class="help-route help-color" style:stroke={pathColor(1)} d="M24 24V50.4A21.6 21.6 0 0 0 45.6 72H50.4A21.6 21.6 0 0 0 72 50.4V24" />
-            <path class="help-wall" d="M48 8V40" />
-          </svg>
-          <figcaption>Go around walls.</figcaption>
-        </figure>
-      </div>
-      <p>Drag or tap a neighbor to draw. Drag back or tap your path to rewind. <strong>Clear</strong> erases the path without resetting the timer.</p>
-      <details class="help-details">
-        <summary>Keyboard controls</summary>
-        <p>Tab to the board. Arrow keys draw from the endpoint, or start at 1 on an empty board. Enter or Space selects the focused square. Backspace removes a step.</p>
-      </details>
-      <details class="help-details">
-        <summary>Timer &amp; saves</summary>
-        <p>Start/Resume starts the clock; solving stops it. Help and background tabs count, but time with the page closed does not. Progress saves in this browser when storage is available.</p>
-      </details>
-      </div>
-    </GameHelp>
-    <span class="timer">Time {#if elapsedMs === null}<span aria-label="Not recorded">—</span>{:else}<time datetime="PT{Math.floor(elapsedMs / 1000)}S">{elapsedText}</time>{/if}</span>
-  </div>
+  <GameHeader {identity}>
+    <div class="help-content">
+    <ul class="help-rules">
+      <li><strong>Start at 1.</strong> Visit the numbers in order.</li>
+      <li><strong>Fill all 36 squares once.</strong> Finish at End.</li>
+      <li>Move up, down, left or right. <strong>No diagonals, crossings or jumping walls.</strong></li>
+    </ul>
+    <div class="help-visuals">
+      <figure>
+        <svg class="help-example" viewBox="0 0 144 144" width="144" height="144" role="img" aria-label="Small example: one path fills every square from 1 through 2 to 3, labeled End." focusable="false">
+          <g class="help-grid"><rect x="1" y="1" width="142" height="142" rx="4" /><path d="M48 1V143M96 1V143M1 48H143M1 96H143" /></g>
+          <path class="help-route" d="M24 24H98.4A21.6 21.6 0 0 1 120 45.6V72" />
+          <path class="help-route help-color" style:stroke={pathColor(1)} d="M24 24H98.4A21.6 21.6 0 0 1 120 45.6V72" />
+          <path class="help-route" d="M120 72H45.6A21.6 21.6 0 0 0 24 93.6V98.4A21.6 21.6 0 0 0 45.6 120H120" />
+          <path class="help-route help-color" style:stroke={pathColor(2)} d="M120 72H45.6A21.6 21.6 0 0 0 24 93.6V98.4A21.6 21.6 0 0 0 45.6 120H120" />
+          <circle class="help-node" cx="24" cy="24" r="18" style:fill={pathColor(1)} />
+          <circle class="help-node" cx="120" cy="72" r="18" style:fill={pathColor(2)} />
+          <rect class="help-node help-end" x="102" y="102" width="36" height="36" rx="6" />
+          <text x="24" y="24">1</text><text x="120" y="72">2</text>
+          <text class="help-end-text" x="120" y="115">3</text><text class="help-end-text help-end-label" x="120" y="129">End</text>
+        </svg>
+        <figcaption>One path. Every square.</figcaption>
+      </figure>
+      <figure>
+        <svg class="help-example" viewBox="0 0 96 96" width="144" height="144" role="img" aria-label="A path goes down, right, then up to avoid the wall between the two top squares." focusable="false">
+          <g class="help-grid"><rect x="1" y="1" width="94" height="94" rx="3" /><path d="M48 1V95M1 48H95" /></g>
+          <path class="help-route" d="M24 24V50.4A21.6 21.6 0 0 0 45.6 72H50.4A21.6 21.6 0 0 0 72 50.4V24" />
+          <path class="help-route help-color" style:stroke={pathColor(1)} d="M24 24V50.4A21.6 21.6 0 0 0 45.6 72H50.4A21.6 21.6 0 0 0 72 50.4V24" />
+          <path class="help-wall" d="M48 8V40" />
+        </svg>
+        <figcaption>Go around walls.</figcaption>
+      </figure>
+    </div>
+    <p>Drag or tap a neighbor to draw. Drag back or tap your path to rewind. <strong>Clear</strong> erases the path without resetting the timer.</p>
+    <details class="help-details">
+      <summary>Keyboard controls</summary>
+      <p>Tab to the board. Arrow keys draw from the endpoint, or start at 1 on an empty board. Enter or Space selects the focused square. Backspace removes a step.</p>
+    </details>
+    <details class="help-details">
+      <summary>Timer &amp; saves</summary>
+      <p>Start/Resume starts the clock; solving stops it. Help and background tabs count, but time with the page closed does not. Progress saves in this browser when storage is available.</p>
+    </details>
+    </div>
+  </GameHeader>
+  <GameProgress {elapsedMs} {elapsedText} resultId="ribbon-result" onResult={solved ? () => { resultOpen = true; } : undefined}>
+    {started || solved ? `${path.length}/${CELL_COUNT} cells` : '6 × 6 puzzle'}
+  </GameProgress>
   {#if warning}<p class="notice" role="status">{warning}</p>{/if}
   {#if ready && elapsedMs === null && !solved}<p class="notice">This saved puzzle predates timing. You can play, but its completion time will remain unrecorded.</p>{/if}
   {#if ready && started}
@@ -538,9 +536,6 @@
 
 <style>
   .ribbon { width: 100%; max-width: 420px; min-width: 0; margin-inline: auto; text-align: center; }
-  .game-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 12px; font-size: .85rem; font-weight: 650; text-align: left; }
-  .timer { display: flex; justify-self: end; gap: 4px; color: var(--muted); white-space: nowrap; }
-  time { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 4ch; }
   .help-content { font-weight: 400; line-height: 1.5; }
   .help-rules { margin: 0; padding-left: 1.2rem; }
   .help-visuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 16px; }
@@ -591,7 +586,6 @@
   .walls path { fill: none; stroke: var(--ink); stroke-width: .1; stroke-linecap: round; }
   .status { min-height: 2.8em; margin: 8px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.4; }
   .controls { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: .85rem; }
-  .result-trigger { justify-self: start; padding: 0; text-align: left; }
   h2 { margin: 8px 0; font-size: 1.5rem; }
   .result-time { color: var(--muted); font-size: .9rem; }
   .result-time strong { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }

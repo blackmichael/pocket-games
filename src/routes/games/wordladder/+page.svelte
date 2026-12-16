@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import { page } from '$app/state';
-  import { localDate, dailyIdentity, displayDate, resolvePuzzle } from '#lib/platform/daily.js';
+  import { localDate, dailyIdentity, resolvePuzzle } from '#lib/platform/daily.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
-  import PuzzlePicker from '#lib/platform/PuzzlePicker.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
   import { rememberPuzzle } from '#lib/platform/lastPuzzle.js';
   import { games } from '#lib/catalog.js';
 
@@ -58,25 +58,11 @@
   <meta name="description" content="Transform one four-letter word into another. Daily and seeded puzzles." />
 </svelte:head>
 
-<main id="main" tabindex="-1">
-  <header class="game-heading">
-    <div>
-      <h1>Word Ladder</h1>
-      <p>{game.description}</p>
-    </div>
-    <PuzzlePicker gameId="wordladder" {identity} />
-  </header>
-
-  <section class="play-surface" aria-label="Word Ladder game">
-    <div class="puzzle-meta">
-      {#if identity?.mode === 'daily'}
-        <span>Daily</span><span>{displayDate(identity.date!)}</span>
-      {:else if identity}
-        <span>Practice</span><span class="seed-value" title={identity.seed}>Seed: {identity.seed || '(empty)'}</span>
-      {:else}
-        <span>Loading puzzle…</span>
-      {/if}
-    </div>
+<main id="main" class="game-page" tabindex="-1">
+  <div class="game-column">
+    {#if !identity || !Game}
+      <GameHeader gameId={game.id} {identity} />
+    {/if}
     {#if newDay}
       <div class="notice rollover" role="status">
         A new daily is available. Your current board stays here.
@@ -96,22 +82,6 @@
       <p class="loading" role="status">Loading…</p>
     {/if}
     <noscript><p class="notice">Transform one four-letter word into another by changing one letter at a time. Enable JavaScript to generate and play the puzzle.</p></noscript>
-  </section>
+  </div>
 
 </main>
-
-<style>
-  main { width: min(600px, calc(100% - 40px)); margin: 8px auto 32px; padding: 24px 28px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 3px 14px #342a4010; }
-  .game-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-  h1 { font-size: 1.85rem; font-weight: 750; letter-spacing: -.5px; margin: 0 0 8px; }
-  .game-heading p { color: var(--muted); margin: 0; font-size: .85rem; }
-  .puzzle-meta { display: flex; justify-content: space-between; gap: 16px; font-size: .8rem; color: var(--muted); margin-bottom: 20px; }
-  .seed-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .loading { text-align: center; color: var(--muted); padding: 80px 0; }
-  .rollover { margin-bottom: 16px; font-size: .85rem; }
-  @media (max-width: 500px) {
-    main { width: calc(100% - 24px); margin-top: 8px; padding: 18px 10px 8px; border-radius: 10px; box-shadow: none; }
-    .game-heading { margin-bottom: 20px; }
-    .puzzle-meta { font-size: .72rem; }
-  }
-</style>

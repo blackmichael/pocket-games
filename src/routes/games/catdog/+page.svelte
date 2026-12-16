@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import { afterNavigate } from '$app/navigation';
-  import { localDate, dailyIdentity, displayDate, resolvePuzzle } from '#lib/platform/daily.js';
+  import { localDate, dailyIdentity, resolvePuzzle } from '#lib/platform/daily.js';
   import { puzzleKey, puzzleUrl, type PuzzleIdentity } from '#lib/platform/types.js';
-  import PuzzlePicker from '#lib/platform/PuzzlePicker.svelte';
+  import GameHeader from '#lib/platform/GameHeader.svelte';
   import { rememberPuzzle } from '#lib/platform/lastPuzzle.js';
   import { games } from '#lib/catalog.js';
 
@@ -37,20 +37,13 @@
 </script>
 
 <svelte:head><title>Catdog — Pocket Games</title><meta name="description" content="Play Catdog: balance Poppy and Pigeon in every row and column, avoid triples, and follow same or different clues." /></svelte:head>
-<main id="main" tabindex="-1">
-  <header class="heading"><div><h1>Catdog</h1><p>{game.description}</p></div><PuzzlePicker gameId="sunmoon" {identity} /></header>
-  <section class="surface" aria-label="Catdog puzzle">
-    <div class="meta">{#if identity?.mode === 'daily'}<span>Daily</span><span>{displayDate(identity.date!)}</span>{:else if identity}<span>Practice</span><span class="seed">Seed: {identity.seed || '(empty)'}</span>{:else}<span>Loading puzzle…</span>{/if}</div>
+<main id="main" class="game-page" tabindex="-1">
+  <div class="game-column">
+    {#if !identity || !Game}
+      <GameHeader gameId={game.id} {identity} />
+    {/if}
     {#if newDay}<p class="notice">A new daily is available. Your board stays here. <a href={puzzleUrl(dailyIdentity('sunmoon', today), location.origin)}>Play the new daily</a></p>{/if}
     {#if error}<p class="notice" role="alert">{error} <a href="/games/catdog/">Open today’s puzzle</a></p>{:else if loadError}<p class="notice" role="alert">The game could not be downloaded. <button class="text-link" onclick={() => location.reload()}>Reload</button>.</p>{:else if identity && Game}{#key puzzleKey(identity)}<Game {identity} />{/key}{:else}<p role="status">Loading…</p>{/if}
     <noscript><p class="notice">Fill every row and column with Poppy three times and Pigeon three times. No three matching pets in a line. An equals clue means matching neighbors; a cross means different neighbors. Enable JavaScript to play.</p></noscript>
-  </section>
+  </div>
 </main>
-<style>
-  main { width: min(600px, calc(100% - 40px)); margin: 8px auto 32px; padding: 24px 28px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 3px 14px #342a4010; }
-  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; } h1 { font-size: 1.85rem; margin: 0 0 8px; }.heading p { color: var(--muted); margin: 0; font-size: .85rem; }
-  .heading > div { flex: 1; min-width: 0; }
-  .surface { padding: 16px; }.meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .8rem; margin-bottom: 16px; }.seed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .text-link { min-height: 44px; }
-  @media(max-width:500px) { main { width: calc(100% - 24px); margin-top: 8px; padding: 16px 6px 8px; box-shadow: none; }.heading { margin-bottom: 12px; flex-wrap: wrap; gap: 4px 12px; }h1 { font-size: clamp(1.35rem, 6vw, 1.65rem); }.surface { padding: 8px 4px; }.meta { margin-bottom: 12px; } }
-</style>

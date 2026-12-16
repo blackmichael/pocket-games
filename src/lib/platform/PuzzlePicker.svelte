@@ -104,13 +104,13 @@
   }
 </script>
 
-<button class="text-link trigger" type="button" disabled={!ready} onclick={openPicker} aria-haspopup="dialog">
-  New seed
+<button class="text-link trigger" type="button" disabled={!ready} onclick={openPicker} aria-label="Change puzzle" aria-haspopup="dialog">
+  Change <span aria-hidden="true">▾</span>
 </button>
 
 <dialog bind:this={dialog} aria-labelledby={`${id}-title`} onclose={() => { editingDate = false; releaseFocus(); }} oncancel={() => { editingDate = false; }} onpointerdown={(event) => { if (!(event.target instanceof HTMLInputElement && event.target.type === 'date')) editingDate = false; }} onkeydown={(event) => event.stopPropagation()}>
   <div class="dialog-heading">
-    <h2 id={`${id}-title`}>New seed</h2>
+    <h2 id={`${id}-title`}>Change puzzle</h2>
     <button class="text-link close" type="button" onclick={() => dialog.close()}>Close</button>
   </div>
 
@@ -139,8 +139,8 @@
 </dialog>
 
 <style>
-  .trigger { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: .8rem; white-space: nowrap; }
-  dialog { width: min(460px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 48px #342a4040; }
+  .trigger { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 4px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  dialog { width: min(460px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--paper); text-align: left; color: var(--ink); font-size: 1rem; color: var(--ink); box-shadow: 0 12px 48px #342a4040; }
   dialog::backdrop { background: #342a4080; }
   .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
   h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.3px; }
