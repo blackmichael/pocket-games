@@ -100,7 +100,7 @@
     timerHandle = window.setInterval(updateElapsed, 250);
     message = selected.length ? `${selected.length} of ${SIZE} kings placed.` : '';
     await tick();
-    boardElement?.querySelector<HTMLButtonElement>('button')?.focus();
+    boardElement?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
 
   function toggle(cell: number) {

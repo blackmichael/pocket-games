@@ -114,7 +114,7 @@
     started = true;
     timerHandle = window.setInterval(updateElapsed, 250);
     await tick();
-    boardElement?.querySelector<HTMLButtonElement>(`button[data-cell="${selected}"]`)?.focus();
+    boardElement?.querySelector<HTMLButtonElement>(`button[data-cell="${selected}"]`)?.focus({ preventScroll: true });
   }
   function apply(next: Cell[], record = true) {
     if (!puzzle || !ready || !started || solved) return;

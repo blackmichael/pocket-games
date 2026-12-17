@@ -449,7 +449,7 @@
   .model-labels { position:absolute; inset:0; pointer-events:none; color:var(--ink); font-size:var(--ball-label-size); font-weight:750; line-height:1; }
   .gesture-help { text-align:center; color:var(--muted); font-size:.8rem; margin:0 0 16px; }
   .feedback { font-size:.85rem; line-height:1.5; margin:10px 0; }
-  .feedback:empty { margin:0; }
+  .feedback:not(.sr-only) { min-height: 2lh; }
   textarea { width:100%; font-size:16px; margin-top:8px; }
   .result-symbol { width:80px; height:80px; margin:4px auto 12px; color:var(--accent); }
   .copy-toast { min-height:24px; margin-top:8px; font-size:.85rem; }

@@ -1,11 +1,18 @@
 // @vitest-environment happy-dom
 import { mount, tick, unmount } from 'svelte';
+import { SvelteURL } from 'svelte/reactivity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Buckyball from './Buckyball.svelte';
+import GamePage from '../../../routes/games/GamePage.svelte';
 import { faces, generate, reveal } from './engine.js';
 import { puzzleKey, type PuzzleIdentity } from '#lib/platform/types.js';
 import { Vector3, type Scene } from 'three';
 import type * as Three from 'three';
+
+const routeUrl = new SvelteURL('https://example.org/games/buckyball/');
+vi.mock('$app/state', () => ({ page: { get url() { return routeUrl; } } }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+vi.mock('../../../routes/games/loadGame.js', () => ({ loadGame: async () => Buckyball }));
 
 // Only the GPU context is substituted. Meshes, materials, camera projection,
 // sphere picking, and the game/gesture logic all use their real implementations.
@@ -69,6 +76,31 @@ async function action(key: 'f' | 'Enter') {
   target.querySelector('canvas')!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   await tick();
 }
+
+it('keeps reveals with their original seed when switching puzzles without a page reload', async () => {
+  routeUrl.search = '?seed=catalog-preview&v=1';
+  const route = mount(GamePage, { target, props: { gameId: 'buckyball', noScript: '' } });
+  try {
+    await vi.waitFor(() => expect(target.querySelector('canvas')).not.toBeNull());
+    dragSurface();
+    await select(0);
+    await action('Enter');
+    const progress = () => target.querySelector('.buckyball [aria-live="polite"]')!.textContent!.trim();
+    const original = progress();
+    expect(original).toMatch(/^[1-9]/);
+
+    routeUrl.search = '?seed=another-puzzle&v=1';
+    await tick();
+    expect(progress()).toMatch(/^0\//);
+    expect(target.querySelector('.notice')).toBeNull();
+
+    routeUrl.search = '?seed=catalog-preview&v=1';
+    await tick();
+    expect(progress()).toBe(original);
+  } finally {
+    await unmount(route);
+  }
+});
 
 function pointer(type: string, x: number, y: number, options: PointerEventInit = {}) {
   const event = new PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y, ...options });

@@ -83,7 +83,10 @@
         <button class="text-link" onclick={() => location.reload()}>reload the page</button>.
       </div>
     {:else if identity && Game}
-      {#key puzzleKey(identity)}<Game bind:this={instance} {identity} />{/key}
+      <!-- Keep the outgoing game's save target fixed through its unmount cleanup. -->
+      {#each [identity] as puzzle (puzzleKey(puzzle))}
+        <Game bind:this={instance} identity={puzzle} />
+      {/each}
     {:else if showLoading}
       <p class="loading" role="status">Loading…</p>
     {/if}
